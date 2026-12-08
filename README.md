@@ -12,18 +12,18 @@ Developed as part of the Parallel Computing course at Saxion University of Appli
 
 - Dynamic building discovery through periodic heartbeat messages.
 - Room reservations with capacity checks and unique reservation IDs.
-- Reservation confirmation and cancellation across independent building agents.
-- Asynchronous request/response and publish/subscribe messaging.
+- Reservation confirmation and cancellation.
+- Asynchronous request/response and publish/subscribe communication.
 - Timeout handling for unanswered reservation management requests.
 - Synchronized reservation operations and concurrent timeout tracking.
 - Interactive command-line interface.
 
-## Tech stack
+## Tech Stack
 
 | Layer | Technologies |
 | --- | --- |
 | Application | Java 25 |
-| Messaging | RabbitMQ, AMQP, direct and fanout exchanges |
+| Messaging | RabbitMQ, AMQP |
 | Concurrency | `synchronized`, `ConcurrentHashMap`, `Timer`, `TimerTask` |
 | Serialization | Jackson |
 | Build | Maven |
@@ -31,58 +31,44 @@ Developed as part of the Parallel Computing course at Saxion University of Appli
 
 ## Architecture
 
-The application consists of three independently running agent types. All communication between agents is routed through RabbitMQ rather than direct connections.
-
-```mermaid
-flowchart LR
-    C[Client Agent] <-->|Requests / responses| MQ[RabbitMQ]
-    MQ <-->|Routing / coordination| R[Rental Agent]
-    MQ <-->|Commands / heartbeats| B1[Building Agent 1]
-    MQ <-->|Commands / heartbeats| B2[Building Agent 2]
-```
+The system consists of three independently running agent types that communicate asynchronously through RabbitMQ using direct and fanout exchanges.
 
 | Component | Responsibility |
 | --- | --- |
-| Client Agent | Sends booking and building discovery requests and receives asynchronous responses. |
-| Rental Agent | Tracks available buildings, routes requests and handles response timeouts. |
+| Client Agent | Sends requests and receives asynchronous responses. |
+| Rental Agent | Tracks available buildings, coordinates requests and handles response timeouts. |
 | Building Agent | Manages room capacity and reservations, and publishes heartbeat messages. |
 
-### Reservation flow
+### RabbitMQ Architecture
 
-```mermaid
-sequenceDiagram
-    participant C as Client Agent
-    participant Q as RabbitMQ
-    participant R as Rental Agent
-    participant B as Building Agent
-    C->>Q: Request reservation
-    Q->>R: Deliver request
-    R->>Q: Route to selected building
-    Q->>B: Deliver booking command
-    B->>B: Check capacity and create reservation
-    B->>Q: Booking result
-    Q->>R: Deliver result
-    R->>Q: Forward response
-    Q->>C: Reservation ID or error
-```
+<!-- TODO: Export your original RabbitMQ architecture diagram from the report to doc/images/architecture.png, then uncomment the following line. -->
+<!-- ![](doc/images/architecture.png) -->
 
-Building agents publish heartbeats every three seconds. The rental agent uses heartbeat timestamps to track building availability. Direct exchanges route targeted requests and replies, while fanout exchanges broadcast heartbeats and reservation management commands.
+### Reservation Flow
 
-## Running the application
+<!-- TODO: Add your original reservation sequence diagram to doc/images/reservation-flow.png, then uncomment the following line. -->
+<!-- ![Reservation flow](doc/images/reservation-flow.png) -->
 
-The project requires JDK 25, Maven and a running RabbitMQ broker. Configure the broker connection in `src/main/resources/nl/saxion/paracomp/rabbitmq.properties` and run the following entry points as separate processes:
+## Technical Highlights
 
-- `RentalAgent` — start the reservation coordinator.
-- `BuildingAgent` — start one or more buildings with distinct names.
-- `ClientUI` — interact with the reservation system through the console.
+- Message routing using exchanges, queues and routing keys.
+- Heartbeat-based availability monitoring of independent building agents.
+- Concurrent access to shared reservation state and scheduled timeout handling.
+- JSON serialization and deserialization of messages using Jackson.
+
+## Running the Application
+
+The project requires JDK 25, Maven and a running RabbitMQ broker. Configure the broker connection in `src/main/resources/nl/saxion/paracomp/rabbitmq.properties` and run the `RentalAgent`, `BuildingAgent` and `ClientUI` entry points as separate processes.
+
+Multiple building agents can run with different names to simulate a distributed environment.
 
 ## Documentation
 
 - [Project report](doc/Report.pdf)
-- [RabbitMQ architecture](src/main/resources/nl/saxion/paracomp/rabbitmq-design.drawio)
+- [RabbitMQ design](src/main/resources/nl/saxion/paracomp/rabbitmq-design.drawio)
 - [Building message flow](src/main/resources/nl/saxion/paracomp/buildingsFlow.puml)
 - [Rental message flow](src/main/resources/nl/saxion/paracomp/rentalFlow.puml)
 
-## Project scope
+## Project Scope
 
-This is an educational prototype focused on asynchronous messaging and concurrency. Reservation state is stored in memory and is lost when a building agent restarts.
+An educational prototype focused on distributed systems, asynchronous messaging and concurrency. Reservation state is stored in memory.
