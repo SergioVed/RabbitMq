@@ -41,13 +41,15 @@ The system consists of three independently running agent types that communicate 
 
 ### RabbitMQ Architecture
 
-<!-- TODO: Export your original RabbitMQ architecture diagram from the report to doc/images/architecture.png, then uncomment the following line. -->
 ![doc/img/rabbitmq-design.drawio.svg](doc/img/rabbitmq-design.drawio.svg)
 
 ### Reservation Flow
 
-<!-- TODO: Add your original reservation sequence diagram to doc/images/reservation-flow.png, then uncomment the following line. -->
-<!-- ![Reservation flow](doc/images/reservation-flow.png) -->
+![doc/img/rental-flow.svg](doc/img/rental-flow.svg)
+
+### Building Flow
+
+![doc/img/building-flow.svg](doc/img/building-flow.svg)
 
 ## Technical Highlights
 
