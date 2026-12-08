@@ -1,9 +1,10 @@
 package nl.saxion.paracomp.client;
 
+import nl.saxion.paracomp.Constants;
+
 import java.io.InputStream;
 import java.io.PrintStream;
-import java.util.Optional;
-import java.util.Scanner;
+import java.util.*;
 import java.util.logging.Logger;
 
 public class ClientUI {
@@ -110,19 +111,50 @@ public class ClientUI {
     }
 
     private void listBuildings() {
-        // TODO
+        agent.listBuildings();
     }
 
     private void requestReservation() {
-        // TODO
+        System.out.print("Enter building name: ");
+        String buildingName = scanner.nextLine();
+
+        System.out.print("Enter rooms quantity: ");
+        try {
+            int roomQuantity = Integer.parseInt(scanner.nextLine());
+
+            if (roomQuantity <= 0) {
+                System.out.println("Room quantity must be greater than zero.");
+                return;
+            }
+
+            agent.bookRoom(buildingName, roomQuantity);
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid whole number.");
+        }
     }
 
     private void cancelReservation() {
-        // TODO
+        System.out.print("Enter your reservationId: ");
+        String reservationIdPrompt = scanner.nextLine();
+
+        try {
+            UUID reservationId = UUID.fromString(reservationIdPrompt);
+            agent.manageReservations(Constants.CANCEL_RESERVATION, reservationId);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Incorrect format for reservationId");
+        }
     }
 
     private void confirmReservation() {
-        // TODO
+        System.out.print("Enter your reservationId: ");
+        String reservationIdPrompt = scanner.nextLine();
+
+        try {
+            UUID reservationId = UUID.fromString(reservationIdPrompt);
+            agent.manageReservations(Constants.CONFIRM_RESERVATION, reservationId);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Incorrect format for reservationId");
+        }
     }
 
     private void quit() {

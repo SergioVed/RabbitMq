@@ -1,0 +1,25 @@
+@startuml
+title Buildings Flow: Presence and Listing
+
+participant "Client Agent" as Client
+participant "Rental Agent" as Rental
+participant "Building Agent" as Building
+
+== 1. Building Presence ==
+
+loop Every 3 seconds
+    Building ->> Rental: heartbeat()
+    Rental -> Rental: store or update lastSeen updated
+end
+
+== 2. Request Available Buildings ==
+
+Client ->> Rental: listBuildings()
+activate Rental
+Rental -> Rental: remove buildings if timestamp is not updated
+Rental -> Rental: collect remaining building names
+Rental -->> Client: buildingsResult()
+deactivate Rental
+
+
+@enduml

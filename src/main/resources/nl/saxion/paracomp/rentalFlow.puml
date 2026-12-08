@@ -1,0 +1,58 @@
+@startuml
+title Rental Flow: Booking + Confirmation/Cancel
+participant "Client Agent" as Client
+participant "Rental Agent" as Rental
+participant "Building Agent" as Building
+
+== 1. Book conference room in a building ==
+
+activate Client
+Client -> Rental: requestBooking()
+activate Rental
+Rental -> Building: requestRoom()
+activate Building
+Building -> Building: checkAvailability()
+
+alt Room Available
+Building -> Building: createBooking()
+
+    Building --> Rental: roomAvailable()
+    Rental --> Client: sendReservationUUID()
+else Room Unavailable
+    Building --> Rental: roomUnavailable()
+    deactivate Building
+    Rental --> Client: sendReservationError()
+end
+
+== 2. Confirm Reservation ==
+Client -> Rental: confirmReservation()
+Rental -> Building: confirmReservation()
+activate Building
+Building -> Building: confirmReservation()
+
+
+alt Confirmation Successful
+    Building --> Rental: sendConfirmation()
+    Rental --> Client: confirmSuccess()
+else No building replies within 5 seconds
+    ... 5-second response timeout ...
+    Rental -> Rental: handleTimeout()
+    Rental -->> Client: reservationError("Reservation not found or building unavailable")
+end
+
+== 3.Cancel Reservation ==
+Client -> Rental: cancelReservation()
+Rental -> Building: cancelReservation()
+Building -> Building: cancelReservation()
+
+alt Cancellation Successful
+    Building --> Rental: sendCancellation()
+    Rental --> Client: confirmCancellation()
+else No building replies within 5 seconds
+    ... 5-second response timeout ...
+    Rental -> Rental: handleTimeout()
+    Rental -->> Client: reservationError("Reservation not found or building unavailable")
+end
+
+@enduml
+
